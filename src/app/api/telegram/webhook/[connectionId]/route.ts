@@ -99,23 +99,6 @@ export async function POST(req: NextRequest, context: RouteContext) {
   }
 
   const joinReq = body?.chat_join_request;
-  if (!joinReq) {
-    return ignoredUpdate();
-  }
-
-  const expectedChatId = connection.channelId?.trim() || "";
-  const receivedChatId =
-    joinReq.chat?.id !== undefined && joinReq.chat?.id !== null
-      ? String(joinReq.chat.id).trim()
-      : "";
-
-  if (!expectedChatId || !receivedChatId || receivedChatId !== expectedChatId) {
-    console.warn("Ignored Telegram join request for an unexpected channel", {
-      connectionId,
-    });
-    return ignoredUpdate();
-  }
-
   const updateId =
     body?.update_id !== undefined && body?.update_id !== null
       ? String(body.update_id)
@@ -158,6 +141,62 @@ export async function POST(req: NextRequest, context: RouteContext) {
     webhookUpdate.status === "IGNORED"
   ) {
     return NextResponse.json({ ok: true, duplicate: true });
+  }
+
+  if (!joinReq) {
+    try {
+      await prisma.telegramWebhookUpdate.update({
+        where: { id: webhookUpdate.id },
+        data: {
+          status: "IGNORED",
+          processedAt: new Date(),
+          processingStartedAt: null,
+          lastError: null,
+        },
+      });
+    } catch (error) {
+      console.error("Telegram webhook update could not be marked ignored", {
+        connectionId,
+        telegramUpdateId: updateId,
+        error: getErrorMessage(error),
+      });
+      return NextResponse.json({ error: "Temporary webhook error" }, { status: 503 });
+    }
+
+    return ignoredUpdate();
+  }
+
+  const expectedChatId = connection.channelId?.trim() || "";
+  const receivedChatId =
+    joinReq.chat?.id !== undefined && joinReq.chat?.id !== null
+      ? String(joinReq.chat.id).trim()
+      : "";
+
+  if (!expectedChatId || !receivedChatId || receivedChatId !== expectedChatId) {
+    console.warn("Ignored Telegram join request for an unexpected channel", {
+      connectionId,
+    });
+
+    try {
+      await prisma.telegramWebhookUpdate.update({
+        where: { id: webhookUpdate.id },
+        data: {
+          status: "IGNORED",
+          processedAt: new Date(),
+          processingStartedAt: null,
+          lastError: "Join request chat id did not match the configured channel.",
+        },
+      });
+    } catch (error) {
+      console.error("Telegram mismatched-channel update could not be marked ignored", {
+        connectionId,
+        telegramUpdateId: updateId,
+        error: getErrorMessage(error),
+      });
+      return NextResponse.json({ error: "Temporary webhook error" }, { status: 503 });
+    }
+
+    return ignoredUpdate();
   }
 
   const staleBefore = new Date(Date.now() - PROCESSING_LEASE_MS);
