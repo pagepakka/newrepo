@@ -131,6 +131,11 @@ export async function POST(req: NextRequest) {
           err instanceof Error
             ? err.message
             : "Failed to create Telegram invite link.";
+        console.warn("Telegram invite creation failed; using the fallback link.", {
+          pageId: page.id,
+          clickEventId: clickEvent.id,
+          error: errorMessage,
+        });
 
         await prisma.clickEvent.update({
           where: { id: clickEvent.id },

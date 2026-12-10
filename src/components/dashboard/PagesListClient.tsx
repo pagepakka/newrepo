@@ -79,10 +79,13 @@ export function PagesListClient({ pages }: PagesListClientProps) {
       const res = await fetch(`/api/pages/${confirmDeletePage.id}`, {
         method: "DELETE",
       });
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        const data = await res.json().catch(() => null);
         setError(data?.error || "Could not delete page.");
         return;
+      }
+      if (data?.warning) {
+        setError(data.warning);
       }
       setConfirmDeletePage(null);
       router.refresh();
@@ -295,7 +298,8 @@ export function PagesListClient({ pages }: PagesListClientProps) {
               <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">
                 /p/{confirmDeletePage.slug}
               </code>{" "}
-              and analytics data will be permanently removed.
+              will be deleted along with its click, join, and Meta conversion history.
+              A Telegram connection shared with another page will remain active.
             </p>
             <div className="mt-5 flex items-center justify-end gap-2.5">
               <button

@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { getAuthSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { generateUniqueSlug, sanitizeSlug } from "@/lib/slug";
-import { isValidSlug, normalizeUrl } from "@/lib/validators";
+import {
+  isValidSlug,
+  MAX_PAGE_HTML_BYTES,
+  normalizeUrl,
+} from "@/lib/validators";
 
 export async function GET() {
   const session = await getAuthSession();
@@ -42,6 +46,12 @@ export async function POST(req: Request) {
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const rawSlug = typeof body?.slug === "string" ? body.slug.trim() : "";
     const html = typeof body?.html === "string" ? body.html : "";
+    if (Buffer.byteLength(html, "utf8") > MAX_PAGE_HTML_BYTES) {
+      return NextResponse.json(
+        { error: "Page HTML must be 1 MB or smaller." },
+        { status: 413 }
+      );
+    }
     const seoTitle =
       typeof body?.seoTitle === "string" ? body.seoTitle.trim() || null : null;
     const seoDescription =

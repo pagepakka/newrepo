@@ -241,6 +241,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Update is already being processed." }, { status: 503 });
   }
 
+  let approvalWarning: string | null = null;
+
   try {
     const inviteLinkUrl = joinReq.invite_link?.invite_link ?? null;
     const inviteLinkName = joinReq.invite_link?.name ?? null;
@@ -440,12 +442,40 @@ export async function POST(req: NextRequest, context: RouteContext) {
         telegramUserId
       );
       if (!alreadyMember) {
-        await approveTelegramChatJoinRequest(botToken, chatId, telegramUserId);
+        try {
+          const approved = await approveTelegramChatJoinRequest(
+            botToken,
+            chatId,
+            telegramUserId
+          );
+          if (!approved) {
+            approvalWarning = "Telegram did not approve the join request.";
+            console.warn("Telegram join request approval returned false", {
+              connectionId,
+              telegramUpdateId: updateId,
+              joinEventId: joinEvent.id,
+            });
+          } else {
+            joinEvent = await prisma.joinEvent.update({
+              where: { id: joinEvent.id },
+              data: { status: "APPROVED" },
+            });
+          }
+        } catch (error) {
+          approvalWarning = `Telegram approval failed: ${getErrorMessage(error)}`;
+          console.error("Telegram join request approval failed", {
+            connectionId,
+            telegramUpdateId: updateId,
+            joinEventId: joinEvent.id,
+            error: getErrorMessage(error),
+          });
+        }
+      } else {
+        joinEvent = await prisma.joinEvent.update({
+          where: { id: joinEvent.id },
+          data: { status: "APPROVED" },
+        });
       }
-      joinEvent = await prisma.joinEvent.update({
-        where: { id: joinEvent.id },
-        data: { status: "APPROVED" },
-      });
     }
 
     if (joinEvent.status === "MATCHED" || joinEvent.status === "APPROVED") {
@@ -460,7 +490,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
         status: "PROCESSED",
         processedAt: new Date(),
         processingStartedAt: null,
-        lastError: null,
+        lastError: approvalWarning,
       },
     });
 

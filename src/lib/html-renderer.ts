@@ -102,7 +102,7 @@ function buildTrackingScript(pageId: string, slug: string): string {
     var timer = controller
       ? setTimeout(function () {
           controller.abort();
-        }, 4000)
+        }, 12000)
       : null;
 
     return fetch("/api/track/click", {
@@ -127,11 +127,18 @@ function buildTrackingScript(pageId: string, slug: string): string {
     })
       .then(function (res) {
         if (timer) clearTimeout(timer);
-        if (!res.ok) return null;
+      if (!res.ok) {
+        console.warn(
+          "PagePakka click tracking failed; opening the original Telegram link.",
+          res.status
+        );
+        return null;
+      }
         return res.json();
       })
       .catch(function () {
         if (timer) clearTimeout(timer);
+        console.warn("PagePakka click tracking failed; opening the original Telegram link.");
         return null;
       });
   }
