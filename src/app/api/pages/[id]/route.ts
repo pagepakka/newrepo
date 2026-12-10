@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { getAuthSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { sanitizeSlug } from "@/lib/slug";
-import { isValidSlug, normalizeUrl } from "@/lib/validators";
+import {
+  isValidSlug,
+  MAX_PAGE_HTML_BYTES,
+  normalizeUrl,
+} from "@/lib/validators";
+import { decryptSecret } from "@/lib/crypto";
+import { deleteTelegramWebhook } from "@/lib/telegram";
 import { getHtmlFromContent } from "@/types/page";
 
 interface RouteContext {
@@ -88,6 +94,12 @@ export async function PUT(req: Request, context: RouteContext) {
       typeof body?.html === "string"
         ? body.html
         : getHtmlFromContent(existingPage.content);
+    if (Buffer.byteLength(html, "utf8") > MAX_PAGE_HTML_BYTES) {
+      return NextResponse.json(
+        { error: "Page HTML must be 1 MB or smaller." },
+        { status: 413 }
+      );
+    }
 
     const status =
       body?.status === "PUBLISHED" || body?.status === "DRAFT"
@@ -150,16 +162,88 @@ export async function DELETE(_req: Request, context: RouteContext) {
 
   const existingPage = await prisma.page.findFirst({
     where: { id, userId: session.user.id },
-    select: { id: true },
+    select: {
+      id: true,
+      trackingConfig: {
+        select: { id: true, telegramConnectionId: true },
+      },
+    },
   });
 
   if (!existingPage) {
     return NextResponse.json({ error: "Page not found." }, { status: 404 });
   }
 
-  await prisma.page.delete({
-    where: { id: existingPage.id },
+  const configId = existingPage.trackingConfig?.id;
+  const telegramConnectionId =
+    existingPage.trackingConfig?.telegramConnectionId;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.conversionLog.deleteMany({
+      where: {
+        OR: [
+          { pageId: existingPage.id },
+          ...(configId ? [{ trackingConfigId: configId }] : []),
+        ],
+      },
+    });
+    await tx.joinEvent.deleteMany({
+      where: {
+        OR: [
+          { pageId: existingPage.id },
+          ...(configId ? [{ trackingConfigId: configId }] : []),
+        ],
+      },
+    });
+    await tx.page.delete({ where: { id: existingPage.id } });
   });
 
-  return NextResponse.json({ ok: true });
+  let warning: string | undefined;
+  if (telegramConnectionId) {
+    const remainingConfigs = await prisma.trackingConfig.count({
+      where: { telegramConnectionId },
+    });
+
+    if (remainingConfigs === 0) {
+      const connection = await prisma.telegramConnection.findUnique({
+        where: { id: telegramConnectionId },
+        select: { botTokenEncrypted: true },
+      });
+
+      if (connection) {
+        try {
+          const deleted = await deleteTelegramWebhook(
+            decryptSecret(connection.botTokenEncrypted)
+          );
+          if (!deleted) {
+            throw new Error("Telegram did not confirm webhook removal.");
+          }
+
+          await prisma.$transaction(async (tx) => {
+            await tx.conversionLog.deleteMany({
+              where: {
+                joinEvent: { telegramConnectionId },
+              },
+            });
+            await tx.joinEvent.deleteMany({
+              where: { telegramConnectionId },
+            });
+            await tx.telegramConnection.delete({
+              where: { id: telegramConnectionId },
+            });
+          });
+        } catch (error) {
+          warning =
+            "The page and its analytics were deleted, but the unused Telegram connection could not be retired. Remove its webhook manually.";
+          console.error("Unable to retire unused Telegram connection", {
+            telegramConnectionId,
+            error:
+              error instanceof Error ? error.message : "Unknown cleanup error.",
+          });
+        }
+      }
+    }
+  }
+
+  return NextResponse.json({ ok: true, ...(warning ? { warning } : {}) });
 }

@@ -4,7 +4,7 @@ import { MetaEventName } from "@prisma/client";
 import { getAuthSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { encryptSecret } from "@/lib/crypto";
-import { normalizeUrl } from "@/lib/validators";
+import { isValidMetaPixelId, normalizeUrl } from "@/lib/validators";
 import {
   serializeConversionLog,
   serializeJoinEvent,
@@ -150,6 +150,12 @@ export async function POST(req: Request, context: RouteContext) {
       typeof body?.metaPixelId === "string"
         ? body.metaPixelId.trim() || null
         : undefined;
+    if (metaPixelId && !isValidMetaPixelId(metaPixelId)) {
+      return NextResponse.json(
+        { error: "Meta Pixel ID must contain only digits and be at most 32 characters." },
+        { status: 400 }
+      );
+    }
     const rawMetaToken =
       typeof body?.metaAccessToken === "string"
         ? body.metaAccessToken.trim()

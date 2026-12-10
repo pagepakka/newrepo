@@ -110,6 +110,13 @@ export async function setTelegramWebhook(
   });
 }
 
+export async function deleteTelegramWebhook(botToken: string): Promise<boolean> {
+  return callTelegramApi<boolean>(botToken, "deleteWebhook", {
+    method: "POST",
+    body: { drop_pending_updates: false },
+  });
+}
+
 export async function getTelegramWebhookInfo(
   botToken: string
 ): Promise<TelegramWebhookInfo> {
