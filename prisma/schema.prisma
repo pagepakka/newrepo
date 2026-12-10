@@ -1,0 +1,328 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Plan {
+  FREE
+  STARTER
+  GROWTH
+  PRO
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum PageMode {
+  HTML
+  BLOCKS
+}
+
+enum TelegramConnectionStatus {
+  PENDING
+  ACTIVE
+  ERROR
+}
+
+enum TrackingMode {
+  PAGE_AND_TRACKING
+  TRACKING_ONLY
+}
+
+enum MetaEventName {
+  Subscribe
+  Lead
+  CompleteRegistration
+}
+
+enum JoinEventStatus {
+  RECEIVED
+  MATCHED
+  APPROVED
+  UNMATCHED
+  DUPLICATE
+  FAILED
+}
+
+enum TelegramWebhookUpdateStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+enum ClickEventStatus {
+  CREATED
+  INVITE_CREATED
+  OPENED
+  MATCHED
+  FAILED
+}
+
+enum ConversionPlatform {
+  META_CAPI
+}
+
+enum ConversionStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(USER)
+  plan         Plan     @default(FREE)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  pages               Page[]
+  telegramConnections TelegramConnection[]
+  trackingConfigs     TrackingConfig[]
+  joinEvents          JoinEvent[]
+
+  @@map("users")
+}
+
+model Page {
+  id             String     @id @default(uuid())
+  userId         String     @map("user_id")
+  name           String
+  slug           String     @unique
+  status         PageStatus @default(DRAFT)
+  templateKey    String?    @map("template_key")
+  mode           PageMode   @default(HTML)
+  content        Json
+  seoTitle       String?    @map("seo_title")
+  seoDescription String?    @map("seo_description") @db.Text
+  ogImageUrl     String?    @map("og_image_url")
+  viewsCount     Int        @default(0) @map("views_count")
+  clicksCount    Int        @default(0) @map("clicks_count")
+  joinsCount     Int        @default(0) @map("joins_count")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clickEvents    ClickEvent[]
+  dailyStats     DailyStat[]
+  trackingConfig TrackingConfig?
+  joinEvents     JoinEvent[]
+  conversionLogs ConversionLog[]
+
+  @@index([userId])
+  @@map("pages")
+}
+
+model ClickEvent {
+  id                 String           @id @default(uuid())
+  pageId             String           @map("page_id")
+  trackingConfigId   String?          @map("tracking_config_id")
+  clickToken         String           @unique @map("click_token")
+  visitorId          String?          @map("visitor_id")
+  targetUrl          String?          @map("target_url") @db.Text
+  inviteLink         String?          @unique @map("invite_link") @db.Text
+  inviteLinkName     String?          @map("invite_link_name")
+  fbclid             String?
+  fbp                String?
+  fbc                String?
+  ipAddress          String?          @map("ip_address")
+  userAgent          String?          @map("user_agent") @db.Text
+  referrer           String?          @db.Text
+  utmSource          String?          @map("utm_source")
+  utmMedium          String?          @map("utm_medium")
+  utmCampaign        String?          @map("utm_campaign")
+  status             ClickEventStatus @default(CREATED)
+  matchedJoinEventId String?          @unique @map("matched_join_event_id")
+  errorMessage       String?          @map("error_message") @db.Text
+  createdAt          DateTime         @default(now()) @map("created_at")
+
+  page           Page            @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  trackingConfig TrackingConfig? @relation(fields: [trackingConfigId], references: [id], onDelete: SetNull)
+  joinEvent      JoinEvent?      @relation("ClickJoinMatch")
+
+  @@index([pageId])
+  @@index([trackingConfigId])
+  @@index([createdAt])
+  @@index([inviteLinkName])
+  @@map("click_events")
+}
+
+model DailyStat {
+  id             String   @id @default(uuid())
+  pageId         String   @map("page_id")
+  date           DateTime @db.Date
+  views          Int      @default(0)
+  clicks         Int      @default(0)
+  joinRequests   Int      @default(0) @map("join_requests")
+  confirmedJoins Int      @default(0) @map("confirmed_joins")
+  metaEventsSent Int      @default(0) @map("meta_events_sent")
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, date])
+  @@map("daily_stats")
+}
+
+model TelegramConnection {
+  id                String                   @id @default(uuid())
+  userId            String                   @map("user_id")
+  label             String?
+  botTokenEncrypted String                   @map("bot_token_encrypted") @db.Text
+  botUsername       String?                  @map("bot_username")
+  botId             String?                  @map("bot_id")
+  channelId         String?                  @map("channel_id")
+  channelUsername   String?                  @map("channel_username")
+  channelTitle      String?                  @map("channel_title")
+  defaultInviteLink String?                  @map("default_invite_link") @db.Text
+  webhookSecret     String                   @unique @map("webhook_secret")
+  webhookUrl        String?                  @map("webhook_url") @db.Text
+  webhookSet        Boolean                  @default(false) @map("webhook_set")
+  status            TelegramConnectionStatus @default(PENDING)
+  lastError         String?                  @map("last_error") @db.Text
+  lastCheckedAt     DateTime?                @map("last_checked_at")
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trackingConfigs TrackingConfig[]
+  joinEvents      JoinEvent[]
+  webhookUpdates  TelegramWebhookUpdate[]
+
+  @@index([userId])
+  @@map("telegram_connections")
+}
+
+model TrackingConfig {
+  id                       String        @id @default(uuid())
+  userId                   String        @map("user_id")
+  pageId                   String        @unique @map("page_id")
+  telegramConnectionId     String?       @map("telegram_connection_id")
+  isTrackingEnabled        Boolean       @default(false) @map("is_tracking_enabled")
+  mode                     TrackingMode  @default(PAGE_AND_TRACKING)
+  metaPixelId              String?       @map("meta_pixel_id")
+  metaAccessTokenEncrypted String?       @map("meta_access_token_encrypted") @db.Text
+  metaTestEventCode        String?       @map("meta_test_event_code")
+  metaEventName            MetaEventName @default(Subscribe) @map("meta_event_name")
+  countRepeatJoins         Boolean       @default(false) @map("count_repeat_joins")
+  autoApproveJoin          Boolean       @default(true) @map("auto_approve_join")
+  createdAt                DateTime      @default(now()) @map("created_at")
+  updatedAt                DateTime      @updatedAt @map("updated_at")
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  page               Page                @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  telegramConnection TelegramConnection? @relation(fields: [telegramConnectionId], references: [id], onDelete: SetNull)
+  clickEvents        ClickEvent[]
+  joinEvents         JoinEvent[]
+  conversionLogs     ConversionLog[]
+
+  @@index([userId])
+  @@index([telegramConnectionId])
+  @@map("tracking_configs")
+}
+
+model JoinEvent {
+  id                   String          @id @default(uuid())
+  userId               String?         @map("user_id")
+  pageId               String?         @map("page_id")
+  trackingConfigId     String?         @map("tracking_config_id")
+  telegramConnectionId String?         @map("telegram_connection_id")
+  clickEventId         String?         @unique @map("click_event_id")
+  telegramUpdateId     String?         @map("telegram_update_id")
+  telegramUserId       String?         @map("telegram_user_id")
+  telegramUsername     String?         @map("telegram_username")
+  telegramFirstName    String?         @map("telegram_first_name")
+  telegramLastName     String?         @map("telegram_last_name")
+  chatId               String?         @map("chat_id")
+  chatTitle            String?         @map("chat_title")
+  chatUsername         String?         @map("chat_username")
+  inviteLink           String?         @map("invite_link") @db.Text
+  inviteLinkName       String?         @map("invite_link_name")
+  status               JoinEventStatus @default(RECEIVED)
+  isRepeat             Boolean         @default(false) @map("is_repeat")
+  rawPayload           Json?           @map("raw_payload")
+  createdAt            DateTime        @default(now()) @map("created_at")
+
+  user               User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  page               Page?               @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  trackingConfig     TrackingConfig?     @relation(fields: [trackingConfigId], references: [id], onDelete: SetNull)
+  telegramConnection TelegramConnection? @relation(fields: [telegramConnectionId], references: [id], onDelete: SetNull)
+  clickEvent         ClickEvent?         @relation("ClickJoinMatch", fields: [clickEventId], references: [id], onDelete: SetNull)
+  conversionLogs     ConversionLog[]
+  webhookUpdate      TelegramWebhookUpdate?
+
+  @@index([pageId])
+  @@index([trackingConfigId])
+  @@index([telegramConnectionId])
+  @@index([telegramUserId])
+  @@index([createdAt])
+  @@unique([telegramConnectionId, telegramUpdateId])
+  @@map("join_events")
+}
+
+model TelegramWebhookUpdate {
+  id                   String                       @id @default(uuid())
+  telegramConnectionId String                       @map("telegram_connection_id")
+  telegramUpdateId     String                       @map("telegram_update_id")
+  rawPayload           Json                         @map("raw_payload")
+  status               TelegramWebhookUpdateStatus  @default(RECEIVED)
+  attempts             Int                          @default(0)
+  processingStartedAt  DateTime?                    @map("processing_started_at")
+  processedAt          DateTime?                    @map("processed_at")
+  statsRecordedAt      DateTime?                    @map("stats_recorded_at")
+  lastError            String?                      @map("last_error") @db.Text
+  joinEventId          String?                      @unique @map("join_event_id")
+  createdAt            DateTime                     @default(now()) @map("created_at")
+  updatedAt            DateTime                     @updatedAt @map("updated_at")
+
+  telegramConnection TelegramConnection @relation(fields: [telegramConnectionId], references: [id], onDelete: Cascade)
+  joinEvent          JoinEvent?         @relation(fields: [joinEventId], references: [id], onDelete: SetNull)
+
+  @@unique([telegramConnectionId, telegramUpdateId])
+  @@index([status, processingStartedAt])
+  @@index([createdAt])
+  @@map("telegram_webhook_updates")
+}
+
+model ConversionLog {
+  id               String             @id @default(uuid())
+  pageId           String?            @map("page_id")
+  trackingConfigId String?            @map("tracking_config_id")
+  joinEventId      String?            @map("join_event_id")
+  platform         ConversionPlatform @default(META_CAPI)
+  eventName        String             @map("event_name")
+  eventId          String             @map("event_id")
+  status           ConversionStatus   @default(PENDING)
+  requestPayload   Json?              @map("request_payload")
+  responsePayload  Json?              @map("response_payload")
+  errorMessage     String?            @map("error_message") @db.Text
+  createdAt        DateTime           @default(now()) @map("created_at")
+
+  page           Page?           @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  trackingConfig TrackingConfig? @relation(fields: [trackingConfigId], references: [id], onDelete: SetNull)
+  joinEvent      JoinEvent?      @relation(fields: [joinEventId], references: [id], onDelete: SetNull)
+
+  @@index([pageId])
+  @@index([trackingConfigId])
+  @@index([joinEventId])
+  @@index([eventId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("conversion_logs")
+}
