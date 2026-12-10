@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { renderPublicHtmlPage } from "@/lib/html-renderer";
+import { renderTemplatePageHtml } from "@/lib/render-template-page";
+import type { BlocksContent } from "@/types/blocks";
 import { getHtmlFromContent } from "@/types/page";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +20,8 @@ export async function GET(_req: Request, context: RouteContext) {
       id: true,
       slug: true,
       status: true,
+      mode: true,
+      templateKey: true,
       content: true,
       seoTitle: true,
       seoDescription: true,
@@ -55,14 +59,26 @@ export async function GET(_req: Request, context: RouteContext) {
     });
   }
 
-  const rawHtml = getHtmlFromContent(page.content);
-  const renderedHtml = renderPublicHtmlPage({
-    pageId: page.id,
-    slug: page.slug,
-    html: rawHtml,
-    seoTitle: page.seoTitle,
-    seoDescription: page.seoDescription,
-  });
+  let renderedHtml: string;
+  if (page.mode === "BLOCKS") {
+    const templateHtml = renderTemplatePageHtml(page.content as unknown as BlocksContent);
+    renderedHtml = renderPublicHtmlPage({
+      pageId: page.id,
+      slug: page.slug,
+      html: templateHtml,
+      seoTitle: page.seoTitle,
+      seoDescription: page.seoDescription,
+    });
+  } else {
+    const rawHtml = getHtmlFromContent(page.content);
+    renderedHtml = renderPublicHtmlPage({
+      pageId: page.id,
+      slug: page.slug,
+      html: rawHtml,
+      seoTitle: page.seoTitle,
+      seoDescription: page.seoDescription,
+    });
+  }
 
   return new NextResponse(renderedHtml, {
     status: 200,
