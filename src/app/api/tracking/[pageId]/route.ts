@@ -174,10 +174,15 @@ export async function POST(req: Request, context: RouteContext) {
       where: { pageId: page.id },
       include: { telegramConnection: true },
     });
+    const trackingOnly = existingConfig?.mode === "TRACKING_ONLY";
 
     let telegramConnectionId = existingConfig?.telegramConnectionId ?? null;
     const hasConnectionInputs = Boolean(
-      rawBotToken || label || channelId || channelUsername || defaultInviteLink
+      rawBotToken ||
+        label ||
+        channelId ||
+        channelUsername ||
+        (!trackingOnly && defaultInviteLink)
     );
 
     if (existingConfig?.telegramConnection) {
@@ -193,7 +198,7 @@ export async function POST(req: Request, context: RouteContext) {
           botTokenEncrypted: encryptedToken,
           channelId,
           channelUsername,
-          defaultInviteLink,
+          ...(!trackingOnly ? { defaultInviteLink } : {}),
           ...(tokenChanged
             ? {
                 botUsername: null,
@@ -218,7 +223,7 @@ export async function POST(req: Request, context: RouteContext) {
           botTokenEncrypted: encryptedToken,
           channelId,
           channelUsername,
-          defaultInviteLink,
+          defaultInviteLink: trackingOnly ? null : defaultInviteLink,
           webhookSecret,
           status: "PENDING",
         },
@@ -243,6 +248,7 @@ export async function POST(req: Request, context: RouteContext) {
         isTrackingEnabled,
         autoApproveJoin,
         countRepeatJoins,
+        ...(trackingOnly ? { defaultInviteLink } : {}),
         ...(metaPixelId !== undefined ? { metaPixelId } : {}),
         ...(rawMetaToken ? { metaAccessTokenEncrypted: encryptedMetaToken } : {}),
         ...(metaTestEventCode !== undefined ? { metaTestEventCode } : {}),

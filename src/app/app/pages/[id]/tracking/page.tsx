@@ -30,6 +30,7 @@ export default async function PageTrackingPage({ params }: TrackingPageProps) {
       name: true,
       slug: true,
       status: true,
+      externalUrl: true,
       viewsCount: true,
       clicksCount: true,
     },
@@ -83,6 +84,8 @@ export default async function PageTrackingPage({ params }: TrackingPageProps) {
         name: page.name,
         slug: page.slug,
         status: page.status,
+        externalUrl: page.externalUrl,
+        trackingOnly: trackingConfig?.mode === "TRACKING_ONLY",
       }}
       initialFunnel={{
         views: page.viewsCount,

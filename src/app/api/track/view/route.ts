@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { recordPageView } from "@/lib/analytics";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getPublicTrackingCorsHeaders } from "@/lib/public-tracking-cors";
 
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
@@ -35,11 +36,19 @@ export async function POST(req: NextRequest) {
         ...(pageId ? { id: pageId } : { slug }),
         status: "PUBLISHED",
       },
-      select: { id: true },
+      select: {
+        id: true,
+        externalUrl: true,
+        trackingConfig: { select: { mode: true } },
+      },
     });
 
     if (!page) {
       return NextResponse.json({ error: "Page not found" }, { status: 404 });
+    }
+    const corsHeaders = getPublicTrackingCorsHeaders(req, page);
+    if (!corsHeaders) {
+      return NextResponse.json({ error: "Origin is not allowed" }, { status: 403 });
     }
 
     const cookieName = `pb_v_${page.id.slice(0, 8)}`;
@@ -49,7 +58,10 @@ export async function POST(req: NextRequest) {
       await recordPageView(page.id);
     }
 
-    const res = NextResponse.json({ ok: true, counted: !alreadyViewed });
+    const res = NextResponse.json(
+      { ok: true, counted: !alreadyViewed },
+      { headers: corsHeaders }
+    );
     if (!alreadyViewed) {
       res.cookies.set(cookieName, "1", {
         maxAge: 30 * 60,

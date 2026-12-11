@@ -29,6 +29,7 @@ export function serializeTrackingConfig(config: TrackingConfig | null) {
     telegramConnectionId: config.telegramConnectionId,
     isTrackingEnabled: config.isTrackingEnabled,
     mode: config.mode,
+    defaultInviteLink: config.defaultInviteLink,
     metaPixelId: config.metaPixelId,
     hasMetaToken: Boolean(config.metaAccessTokenEncrypted),
     metaTestEventCode: config.metaTestEventCode,

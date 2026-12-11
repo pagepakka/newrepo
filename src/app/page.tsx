@@ -1,44 +1,107 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, Code2, Globe, ShieldCheck, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Check,
+  Code2,
+  Globe,
+  MousePointer2,
+  Send,
+  ShieldCheck,
+  Users,
+  Zap,
+} from "lucide-react";
 import { getAuthSession } from "@/lib/auth";
+
+const features = [
+  {
+    icon: Code2,
+    title: "HTML mode",
+    description: "Paste and publish your own landing-page HTML with a clean public link.",
+  },
+  {
+    icon: Globe,
+    title: "Ready-to-edit templates",
+    description: "Start from a focused template and customize the content in the simple editor.",
+  },
+  {
+    icon: MousePointer2,
+    title: "Smart Telegram tracking",
+    description: "Create a unique invite for each click and match join requests back to that click.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Meta Conversions API",
+    description: "Send a server-side event when a Telegram join is confirmed.",
+  },
+  {
+    icon: BarChart3,
+    title: "Funnel analytics",
+    description: "See views, clicks, join requests, confirmed joins, and Meta events together.",
+  },
+];
+
+const faqs = [
+  {
+    question: "Can I use a landing page I already have?",
+    answer:
+      "Yes. Create a tracking-only setup, add the PagePakka script to your existing page, and keep your current hosting and design.",
+  },
+  {
+    question: "How are Telegram joins matched to clicks?",
+    answer:
+      "When tracking is enabled, PagePakka creates a unique Telegram invite for the click and matches the bot's join-request webhook to that invite.",
+  },
+  {
+    question: "Do I need a Telegram bot?",
+    answer:
+      "Yes, for unique invite links and verified join matching. Add the bot as an admin in your channel or group, then test it and set its webhook from tracking settings.",
+  },
+  {
+    question: "Is Meta CAPI required?",
+    answer:
+      "No. It is optional. Add your Pixel ID and access token if you want confirmed joins sent as server-side Meta events.",
+  },
+];
 
 export default async function HomePage() {
   const session = await getAuthSession();
+  const primaryHref = session?.user ? "/app" : "/signup";
+  const trackingHref = session?.user ? "/app/tracking-only/new" : "/signup";
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      <header className="border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen bg-white text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white text-sm font-extrabold">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-extrabold text-white">
               P
             </span>
             <span>PagePakka</span>
           </Link>
-
           <nav className="flex items-center gap-3">
             {session?.user ? (
               <Link
                 href="/app"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
               >
                 Go to Dashboard
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
+                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
                 >
                   Get Started
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </>
             )}
@@ -46,102 +109,205 @@ export default async function HomePage() {
         </div>
       </header>
 
-      <main className="flex-1">
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-700 mb-6">
-            <Zap className="w-3.5 h-3.5" />
-            Built for Telegram Marketers Running Meta Ads
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 max-w-3xl mx-auto leading-tight">
-            Pakka Page. <span className="text-emerald-600">Pakka Tracking.</span>
-          </h1>
-
-          <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
-            Publish mobile-first landing pages in seconds, host them on clean public links,
-            and track every visitor view and Telegram join click from one simple dashboard.
-          </p>
-
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href={session?.user ? "/app" : "/signup"}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-emerald-700 transition"
-            >
-              {session?.user ? "Open Dashboard" : "Create Free Account"}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            {!session?.user && (
+      <main>
+        <section className="overflow-hidden bg-gradient-to-b from-emerald-50 via-white to-white">
+          <div className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6 sm:py-28">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-sm">
+              <Zap className="h-3.5 w-3.5" />
+              Built for Telegram marketers running Meta ads
+            </div>
+            <h1 className="mx-auto max-w-4xl text-4xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-6xl">
+              Pakka Page.
+              <span className="block text-emerald-600">Pakka Tracking.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+              Build and host a landing page—or keep the one you already have.
+              Track the Telegram clicks that turn into real joins, then measure
+              the funnel in one dashboard.
+            </p>
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
-                href="/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50 transition"
+                href={primaryHref}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-700 sm:w-auto"
               >
-                Log In
+                {session?.user ? "Open Dashboard" : "Create Free Account"}
+                <ArrowRight className="h-4 w-4" />
               </Link>
-            )}
+              <Link
+                href={trackingHref}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
+              >
+                I already have a page
+              </Link>
+            </div>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" />No page rebuild required</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" />Click-to-join funnel</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" />Optional Meta CAPI</span>
+            </div>
           </div>
         </section>
 
-        <section className="border-t border-slate-200 bg-slate-50 py-16">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <h2 className="text-2xl font-bold text-center text-slate-900 mb-10">
-              Everything you need to launch fast
-            </h2>
-            <div className="grid gap-6 md:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 mb-4">
-                  <Code2 className="w-5 h-5" />
+        <section className="border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-2 md:items-center">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wider text-emerald-700">The real conversion</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">
+                A click is not a join.
+              </h2>
+              <p className="mt-4 leading-7 text-slate-600">
+                A normal link counter tells you someone tapped a button. It
+                cannot tell you whether they actually requested to join your
+                Telegram channel. PagePakka connects the click to a unique invite
+                and matches it with the bot&apos;s join update.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Normal click counter</div>
+                <div className="mt-4 flex items-center gap-3 text-slate-700">
+                  <MousePointer2 className="h-5 w-5 text-amber-500" />
+                  <span className="font-semibold">Button tapped</span>
                 </div>
-                <h3 className="text-lg font-semibold mb-2">HTML Mode Creator</h3>
-                <p className="text-sm text-slate-600">
-                  Paste your custom HTML landing page, set your slug and SEO meta tags, and
-                  save drafts or publish anytime.
-                </p>
+                <p className="mt-3 text-sm text-slate-500">The journey ends at the click.</p>
               </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-700 mb-4">
-                  <Globe className="w-5 h-5" />
+              <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
+                <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">PagePakka funnel</div>
+                <div className="mt-4 flex items-center gap-3 text-slate-800">
+                  <Users className="h-5 w-5 text-emerald-600" />
+                  <span className="font-semibold">Join request matched</span>
                 </div>
-                <h3 className="text-lg font-semibold mb-2">Fast Mobile Hosting</h3>
-                <p className="text-sm text-slate-600">
-                  Every published page gets a lightweight, mobile-ready public URL at{" "}
-                  <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">/p/your-slug</code>{" "}
-                  with zero bloat.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700 mb-4">
-                  <BarChart3 className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-semibold mb-2">Auto Click Tracking</h3>
-                <p className="text-sm text-slate-600">
-                  Our lightweight script automatically records page views and clicks on your
-                  Telegram join buttons and links.
-                </p>
+                <p className="mt-3 text-sm text-slate-500">Measure clicks against confirmed joins.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="py-14 max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <div className="inline-flex items-center gap-2 text-sm font-medium text-slate-600">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            Ready for Telegram bot join verification &amp; Meta CAPI in upcoming phases.
+        <section className="py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-bold uppercase tracking-wider text-emerald-700">How it works</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">From landing page to real joins</h2>
+            </div>
+            <div className="mt-11 grid gap-5 md:grid-cols-3">
+              {[
+                {
+                  number: "01",
+                  title: "Create or connect",
+                  text: "Build a PagePakka page, or add tracking to your existing landing page. Connect your Telegram bot.",
+                },
+                {
+                  number: "02",
+                  title: "Share your page",
+                  text: "Use your hosted link or install the small tracking snippet on the external page you already use.",
+                },
+                {
+                  number: "03",
+                  title: "Track real joins",
+                  text: "Match Telegram join requests to clicks and view the funnel; send confirmed joins to Meta CAPI if configured.",
+                },
+              ].map((step) => (
+                <div key={step.number} className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold text-emerald-700">
+                    {step.number}
+                  </span>
+                  <h3 className="mt-5 text-lg font-bold text-slate-900">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{step.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-slate-50 py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-bold uppercase tracking-wider text-emerald-700">One simple workspace</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Everything you need to launch and measure</h2>
+            </div>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ icon: Icon, title, description }) => (
+                <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 font-semibold text-slate-900">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="overflow-hidden rounded-3xl bg-emerald-700 px-6 py-10 text-white sm:px-10 sm:py-12">
+              <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+                    <Code2 className="h-3.5 w-3.5" />
+                    Tracking-only mode
+                  </div>
+                  <h2 className="mt-4 text-2xl font-bold sm:text-3xl">Already have a page? Keep it.</h2>
+                  <p className="mt-3 max-w-2xl text-sm leading-6 text-emerald-50 sm:text-base">
+                    Create an external-page setup, copy your PagePakka snippet,
+                    and paste it into your existing site. Your design and hosting
+                    stay yours; PagePakka tracks views, Telegram clicks, and
+                    matched join requests.
+                  </p>
+                </div>
+                <Link
+                  href={trackingHref}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
+                >
+                  Create Tracking (External Page)
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6">
+            <div className="text-center">
+              <p className="text-sm font-bold uppercase tracking-wider text-emerald-700">FAQ</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">Good to know</h2>
+            </div>
+            <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5">
+              {faqs.map((faq) => (
+                <details key={faq.question} className="group py-4">
+                  <summary className="cursor-pointer list-none pr-6 font-semibold text-slate-900 marker:hidden">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="support" className="py-14">
+          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+            <Send className="mx-auto h-6 w-6 text-emerald-600" />
+            <h2 className="mt-3 text-xl font-bold text-slate-900">Support</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Contact details (replace with your support channels):
+            </p>
+            <p className="mt-3 text-sm font-medium text-slate-700">
+              Telegram: @your_support_username · WhatsApp: +91-XXXXXXXXXX · Email: support@example.com
+            </p>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-6">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 sm:flex-row sm:px-6">
           <p>&copy; {new Date().getFullYear()} PagePakka. All rights reserved.</p>
           <div className="flex items-center gap-5">
-            <Link href="/terms" className="hover:text-slate-800">
-              Terms
-            </Link>
-            <Link href="/privacy" className="hover:text-slate-800">
-              Privacy
-            </Link>
+            <Link href="/terms" className="hover:text-slate-800">Terms</Link>
+            <Link href="/privacy" className="hover:text-slate-800">Privacy</Link>
+            <a href="#support" className="hover:text-slate-800">Contact</a>
           </div>
         </div>
       </footer>

@@ -5,6 +5,7 @@ import { recordPageClick } from "@/lib/analytics";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { decryptSecret } from "@/lib/crypto";
 import { createTelegramChatInviteLink } from "@/lib/telegram";
+import { getPublicTrackingCorsHeaders } from "@/lib/public-tracking-cors";
 
 function getClientIp(req: NextRequest): string | null {
   const forwarded = req.headers.get("x-forwarded-for");
@@ -41,6 +42,7 @@ export async function POST(req: NextRequest) {
       select: {
         id: true,
         slug: true,
+        externalUrl: true,
         trackingConfig: {
           include: {
             telegramConnection: true,
@@ -52,6 +54,10 @@ export async function POST(req: NextRequest) {
     if (!page) {
       return NextResponse.json({ error: "Page not found" }, { status: 404 });
     }
+    const corsHeaders = getPublicTrackingCorsHeaders(req, page);
+    if (!corsHeaders) {
+      return NextResponse.json({ error: "Origin is not allowed" }, { status: 403 });
+    }
 
     const rawOriginal =
       typeof body?.originalUrl === "string" && body.originalUrl.trim()
@@ -62,7 +68,11 @@ export async function POST(req: NextRequest) {
 
     const trackingConfig = page.trackingConfig;
     const connection = trackingConfig?.telegramConnection ?? null;
-    const fallbackUrl = connection?.defaultInviteLink || rawOriginal || null;
+    const fallbackUrl =
+      trackingConfig?.defaultInviteLink ||
+      connection?.defaultInviteLink ||
+      rawOriginal ||
+      null;
 
     const clickToken = `pb_${crypto.randomBytes(10).toString("hex")}`;
 
@@ -120,12 +130,15 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        return NextResponse.json({
-          ok: true,
-          clickToken,
-          inviteLink: created.inviteLink,
-          fallback: false,
-        });
+        return NextResponse.json(
+          {
+            ok: true,
+            clickToken,
+            inviteLink: created.inviteLink,
+            fallback: false,
+          },
+          { headers: corsHeaders }
+        );
       } catch (err) {
         const errorMessage =
           err instanceof Error
@@ -145,21 +158,27 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        return NextResponse.json({
-          ok: true,
-          clickToken,
-          inviteLink: fallbackUrl,
-          fallback: true,
-        });
+        return NextResponse.json(
+          {
+            ok: true,
+            clickToken,
+            inviteLink: fallbackUrl,
+            fallback: true,
+          },
+          { headers: corsHeaders }
+        );
       }
     }
 
-    return NextResponse.json({
-      ok: true,
-      clickToken,
-      inviteLink: fallbackUrl,
-      fallback: true,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        clickToken,
+        inviteLink: fallbackUrl,
+        fallback: true,
+      },
+      { headers: corsHeaders }
+    );
   } catch (error) {
     console.error("Track click error:", error);
     return NextResponse.json(

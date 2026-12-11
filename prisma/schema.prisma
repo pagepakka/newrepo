@@ -113,6 +113,7 @@ model Page {
   seoTitle       String?    @map("seo_title")
   seoDescription String?    @map("seo_description") @db.Text
   ogImageUrl     String?    @map("og_image_url")
+  externalUrl    String?    @map("external_url") @db.Text
   viewsCount     Int        @default(0) @map("views_count")
   clicksCount    Int        @default(0) @map("clicks_count")
   joinsCount     Int        @default(0) @map("joins_count")
@@ -216,6 +217,7 @@ model TrackingConfig {
   telegramConnectionId     String?       @map("telegram_connection_id")
   isTrackingEnabled        Boolean       @default(false) @map("is_tracking_enabled")
   mode                     TrackingMode  @default(PAGE_AND_TRACKING)
+  defaultInviteLink        String?       @map("default_invite_link") @db.Text
   metaPixelId              String?       @map("meta_pixel_id")
   metaAccessTokenEncrypted String?       @map("meta_access_token_encrypted") @db.Text
   metaTestEventCode        String?       @map("meta_test_event_code")

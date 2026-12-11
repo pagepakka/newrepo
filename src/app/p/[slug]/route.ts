@@ -25,6 +25,8 @@ export async function GET(_req: Request, context: RouteContext) {
       content: true,
       seoTitle: true,
       seoDescription: true,
+      externalUrl: true,
+      trackingConfig: { select: { mode: true } },
     },
   });
 
@@ -57,6 +59,13 @@ export async function GET(_req: Request, context: RouteContext) {
         "Cache-Control": "no-store",
       },
     });
+  }
+
+  if (
+    page.trackingConfig?.mode === "TRACKING_ONLY" &&
+    page.externalUrl
+  ) {
+    return NextResponse.redirect(page.externalUrl);
   }
 
   let renderedHtml: string;
