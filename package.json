@@ -9,9 +9,12 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "e2e": "node --env-file-if-exists=.env scripts/e2e/run.mjs",
+    "e2e:tracking-only": "node --env-file-if-exists=.env scripts/e2e/tracking-only.mjs"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^6.19.3",
     "@prisma/client": "^6.16.0",
     "bcryptjs": "^2.4.3",
     "lucide-react": "^0.475.0",

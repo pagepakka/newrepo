@@ -12,7 +12,7 @@
 | **Styling** | **Tailwind CSS** | Fast UI building, mobile-first easy. |
 | **UI components** | **shadcn/ui** (optional but helpful) | Ready buttons, forms, modals, tables. |
 | **Database** | **PostgreSQL** (Supabase hosted) | Free tier, reliable, SQL. |
-| **ORM** | **Prisma** | DB schema + queries easy. Gemini ko aata hai. |
+| **ORM** | **Prisma** (`engineType = "client"` + `@prisma/adapter-pg`) | DB schema + queries easy. Native engine binary download nahi hota — build fast aur reliable. |
 | **Auth** | **Auth.js (NextAuth)** (credentials) | Simple email/password login. |
 | **File/Image upload** | **Supabase Storage** or **Cloudinary** (later) | Template/page images. MVP mein image URL paste bhi chalega. |
 | **Hosting/Deploy** | **Vercel** | Next.js ke liye best, free tier, public URL milta hai (webhook ke liye zaroori). |
