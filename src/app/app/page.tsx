@@ -35,14 +35,9 @@ function safeHex(value: unknown, fallback: string): string {
     : fallback;
 }
 
-export default async function DashboardPage() {
-  const session = await getAuthSession();
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
-
-  const pages = await prisma.page.findMany({
-    where: { userId: session.user.id },
+const loadDashboardPages = (userId: string) =>
+  prisma.page.findMany({
+    where: { userId },
     orderBy: { updatedAt: "desc" },
     select: {
       id: true,
@@ -60,6 +55,47 @@ export default async function DashboardPage() {
       trackingConfig: { select: { mode: true } },
     },
   });
+
+export default async function DashboardPage() {
+  const session = await getAuthSession();
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+
+  let pages: Awaited<ReturnType<typeof loadDashboardPages>>;
+  try {
+    pages = await loadDashboardPages(session.user.id);
+  } catch (error) {
+    // Surface a clear message instead of an unhandled digest error when the
+    // database is unreachable (misconfigured env, outage).
+    console.error("Dashboard page list failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return (
+      <div className="grid min-h-[60vh] place-items-center px-4">
+        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <h1 className="text-lg font-semibold text-slate-900">
+            Database unavailable
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            We could not load your pages right now. This usually means the
+            database connection is not configured on this deployment — check{" "}
+            <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">
+              DATABASE_URL
+            </code>{" "}
+            and open{" "}
+            <a
+              href="/api/health"
+              className="font-medium text-brand underline underline-offset-2"
+            >
+              /api/health
+            </a>{" "}
+            for details, then try again.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const totalViews = pages.reduce((sum, page) => sum + page.viewsCount, 0);
   const totalClicks = pages.reduce((sum, page) => sum + page.clicksCount, 0);
