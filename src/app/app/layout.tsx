@@ -14,13 +14,17 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-background text-foreground">
       <AppNavbar
         userName={session.user.name || "User"}
         userEmail={session.user.email || ""}
         plan={session.user.plan || "FREE"}
       />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">{children}</main>
+      <main className="min-h-screen min-w-0 pt-16 lg:ml-64">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

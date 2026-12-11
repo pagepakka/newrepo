@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   BarChart3,
@@ -73,11 +74,15 @@ export default async function HomePage() {
     <div className="min-h-screen bg-white text-slate-900">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-extrabold text-white">
-              P
-            </span>
-            <span>PagePakka</span>
+          <Link href="/" aria-label="PagePakka home" className="flex min-w-0 items-center">
+            <Image
+              src="/logo.svg"
+              alt="PagePakka"
+              width={156}
+              height={36}
+              className="h-8 w-auto sm:h-9"
+              priority
+            />
           </Link>
           <nav className="flex items-center gap-3">
             {session?.user ? (
@@ -303,7 +308,18 @@ export default async function HomePage() {
 
       <footer className="border-t border-slate-200 bg-white py-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-500 sm:flex-row sm:px-6">
-          <p>&copy; {new Date().getFullYear()} PagePakka. All rights reserved.</p>
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
+            <Link href="/" aria-label="PagePakka home">
+              <Image
+                src="/logo.svg"
+                alt="PagePakka"
+                width={130}
+                height={30}
+                className="h-7 w-auto"
+              />
+            </Link>
+            <p>&copy; {new Date().getFullYear()} PagePakka. All rights reserved.</p>
+          </div>
           <div className="flex items-center gap-5">
             <Link href="/terms" className="hover:text-slate-800">Terms</Link>
             <Link href="/privacy" className="hover:text-slate-800">Privacy</Link>

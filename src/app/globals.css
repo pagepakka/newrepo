@@ -1,13 +1,92 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-background: var(--pp-background);
+  --color-surface: var(--pp-surface);
+  --color-surface-muted: var(--pp-surface-muted);
+  --color-foreground: var(--pp-foreground);
+  --color-muted: var(--pp-muted);
+  --color-muted-foreground: var(--pp-muted-foreground);
+  --color-border: var(--pp-border);
+  --color-brand: var(--pp-brand);
+  --color-brand-hover: var(--pp-brand-hover);
+  --color-brand-soft: var(--pp-brand-soft);
+  --color-success: var(--pp-success);
+  --color-success-soft: var(--pp-success-soft);
+  --color-warning: var(--pp-warning);
+  --color-warning-soft: var(--pp-warning-soft);
+  --color-danger: var(--pp-danger);
+  --color-danger-soft: var(--pp-danger-soft);
+  --color-focus: var(--pp-focus);
+  --font-sans: var(--pp-font-sans);
+  --font-mono: var(--pp-font-mono);
+  --radius-control: var(--pp-radius-control);
+  --radius-card: var(--pp-radius-card);
+  --radius-panel: var(--pp-radius-panel);
+  --shadow-card: var(--pp-shadow-card);
+  --shadow-raised: var(--pp-shadow-raised);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
+  color-scheme: light;
+  --pp-background: #f6f7fb;
+  --pp-surface: #ffffff;
+  --pp-surface-muted: #f1f3f8;
+  --pp-foreground: #191b2b;
+  --pp-muted: #62697d;
+  --pp-muted-foreground: #7a8296;
+  --pp-border: #e3e6ef;
+  --pp-brand: #514bd6;
+  --pp-brand-hover: #433dbb;
+  --pp-brand-soft: #eeedff;
+  --pp-success: #16836c;
+  --pp-success-soft: #e9f7f2;
+  --pp-warning: #a86219;
+  --pp-warning-soft: #fff5e7;
+  --pp-danger: #c44455;
+  --pp-danger-soft: #fff0f1;
+  --pp-focus: #315fea;
+  --pp-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --pp-font-mono: "Geist Mono", "SFMono-Regular", Consolas, "Liberation Mono",
+    monospace;
+  --pp-radius-control: 0.5rem;
+  --pp-radius-card: 0.75rem;
+  --pp-radius-panel: 1rem;
+  --pp-shadow-card: 0 1px 3px rgb(20 26 48 / 5%);
+  --pp-shadow-raised: 0 16px 40px rgb(20 26 48 / 12%);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  background: var(--pp-background);
+  color: var(--pp-foreground);
+  font-family: var(--pp-font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--pp-brand) 18%, white);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--pp-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

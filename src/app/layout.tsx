@@ -3,9 +3,16 @@ import "./globals.css";
 import { SessionProvider } from "@/components/providers/SessionProvider";
 
 export const metadata: Metadata = {
-  title: "PagePakka — Landing Pages & Smart Telegram Tracking",
-  description:
-    "Create fast mobile-first landing pages, publish in seconds, and track every Telegram join click.",
+  title: "PagePakka — Pakka Page. Pakka Tracking.",
+  description: "Create landing pages and track real Telegram joins with Meta CAPI.",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({
@@ -15,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased bg-slate-50 text-slate-900">
+      <body className="antialiased">
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>

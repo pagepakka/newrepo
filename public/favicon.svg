@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect x="32" y="32" width="448" height="448" rx="112" fill="#16A34A"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Stylized P -->
+    <path d="M170 360 L170 160 L286 160 C332 160 360 190 360 228 C360 268 332 296 286 296 L170 296"/>
+    <!-- Check integrated -->
+    <path d="M250 286 L292 328 L356 252" stroke-width="30"/>
+  </g>
+</svg>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
@@ -42,11 +43,14 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
         <div className="mb-6 text-center">
-          <Link href="/" className="inline-flex items-center gap-2 font-bold text-xl">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white text-sm font-extrabold">
-              P
-            </span>
-            <span>PagePakka</span>
+          <Link href="/" aria-label="PagePakka home" className="inline-flex items-center">
+            <Image
+              src="/logo.svg"
+              alt="PagePakka"
+              width={156}
+              height={36}
+              className="h-8 w-auto"
+            />
           </Link>
           <h1 className="mt-4 text-2xl font-bold text-slate-900">Welcome back</h1>
           <p className="mt-1 text-sm text-slate-600">

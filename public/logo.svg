@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="120" viewBox="0 0 520 120">
+  <defs>
+    <style>
+      .brand { font: 700 52px Arial, Helvetica, sans-serif; fill: #111827; }
+      .tag { font: 400 18px Arial, Helvetica, sans-serif; fill: #4B5563; }
+    </style>
+  </defs>
+  <!-- Icon: page with check -->
+  <g transform="translate(10,12)">
+    <path d="M10 6 C10 2.7 12.7 0 16 0 L58 0 L82 24 L82 90 C82 93.3 79.3 96 76 96 L16 96 C12.7 96 10 93.3 10 90 Z" fill="none" stroke="#16A34A" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M58 0 L58 18 C58 21.3 60.7 24 64 24 L82 24" fill="none" stroke="#16A34A" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M30 52 L42 64 L66 36" fill="none" stroke="#16A34A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Wordmark -->
+  <text class="brand" x="110" y="62">PagePakka</text>
+  <text class="tag" x="112" y="90">Pakka Page. Pakka Tracking.</text>
+</svg>
