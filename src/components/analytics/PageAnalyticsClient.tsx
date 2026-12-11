@@ -163,7 +163,7 @@ export function PageAnalyticsClient({
                   href={`/p/${page.slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-emerald-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-brand hover:underline"
                 >
                   Open live page
                   <ExternalLink className="w-3 h-3" />
@@ -192,7 +192,7 @@ export function PageAnalyticsClient({
               onClick={() => handleRangeChange(7)}
               className={`rounded-md px-3 py-1 text-xs font-semibold cursor-pointer ${
                 days === 7
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-brand text-white"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -203,7 +203,7 @@ export function PageAnalyticsClient({
               onClick={() => handleRangeChange(30)}
               className={`rounded-md px-3 py-1 text-xs font-semibold cursor-pointer ${
                 days === 30
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-brand text-white"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
@@ -335,7 +335,7 @@ export function PageAnalyticsClient({
             No Meta CAPI events logged yet. Configure Pixel ID &amp; Token in{" "}
             <Link
               href={`/app/pages/${page.id}/tracking`}
-              className="text-emerald-600 font-medium hover:underline"
+              className="text-brand font-medium hover:underline"
             >
               Telegram &amp; Meta Setup
             </Link>
@@ -409,7 +409,7 @@ export function PageAnalyticsClient({
             No join requests captured yet. Configure your bot in{" "}
             <Link
               href={`/app/pages/${page.id}/tracking`}
-              className="text-emerald-600 font-medium hover:underline"
+              className="text-brand font-medium hover:underline"
             >
               Telegram &amp; Meta Setup
             </Link>

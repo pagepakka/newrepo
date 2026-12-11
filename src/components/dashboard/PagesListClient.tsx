@@ -37,6 +37,7 @@ export interface DashboardPageItem {
     backgroundColor: string;
     textColor: string;
     primaryColor: string;
+    benefitHighlights: string[];
     htmlSnippet: string | null;
   };
 }
@@ -160,7 +161,7 @@ export function PagesListClient({ pages }: PagesListClientProps) {
           return (
             <Surface
               key={page.id}
-              className="group min-w-0 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transform-none motion-reduce:transition-none"
+              className="group min-w-0 overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-raised motion-reduce:transform-none motion-reduce:transition-none"
             >
               <PageThumbnail
                 name={page.name}
@@ -250,7 +251,7 @@ export function PagesListClient({ pages }: PagesListClientProps) {
                       onClick={() => handleCopyLink(page)}
                       aria-label={copiedId === page.id ? "Link copied" : "Copy page link"}
                       title={copiedId === page.id ? "Link copied" : "Copy page link"}
-                      className="min-h-8 px-2.5"
+                      className="min-h-10 px-2.5 sm:min-h-9"
                     >
                       {copiedId === page.id ? (
                         <Check aria-hidden="true" className="size-3.5 text-success" />
@@ -265,7 +266,7 @@ export function PagesListClient({ pages }: PagesListClientProps) {
                       <ButtonLink
                         href={`/app/pages/${page.id}/edit`}
                         size="sm"
-                        className="min-h-8 px-2.5"
+                        className="min-h-10 px-2.5 sm:min-h-9"
                         aria-label={`Edit ${page.name}`}
                       >
                         <Edit3 aria-hidden="true" className="size-3.5" />
@@ -276,7 +277,7 @@ export function PagesListClient({ pages }: PagesListClientProps) {
                       href={`/app/pages/${page.id}/analytics`}
                       variant="quiet"
                       size="sm"
-                      className="min-h-8 px-2"
+                      className="min-h-10 w-10 px-0 sm:min-h-9 sm:w-auto sm:px-2"
                       aria-label={`View analytics for ${page.name}`}
                       title="Analytics"
                     >
@@ -286,7 +287,7 @@ export function PagesListClient({ pages }: PagesListClientProps) {
                       href={`/app/pages/${page.id}/tracking`}
                       variant="quiet"
                       size="sm"
-                      className="min-h-8 px-2"
+                      className="min-h-10 w-10 px-0 sm:min-h-9 sm:w-auto sm:px-2"
                       aria-label={`Manage tracking for ${page.name}`}
                       title="Tracking"
                     >
@@ -300,7 +301,7 @@ export function PagesListClient({ pages }: PagesListClientProps) {
                         onClick={() => handleDuplicate(page)}
                         aria-label={`Duplicate ${page.name}`}
                         title="Duplicate page"
-                        className="min-h-8 px-2"
+                        className="min-h-10 w-10 px-0 sm:min-h-9 sm:w-auto sm:px-2"
                       >
                         <Files aria-hidden="true" className="size-4" />
                       </Button>
@@ -312,7 +313,7 @@ export function PagesListClient({ pages }: PagesListClientProps) {
                       onClick={() => setConfirmDeletePage(page)}
                       aria-label={`Delete ${page.name}`}
                       title="Delete page"
-                      className="min-h-8 px-2 text-danger hover:bg-danger-soft hover:text-danger"
+                      className="min-h-10 w-10 px-0 text-danger hover:bg-danger-soft hover:text-danger sm:min-h-9 sm:w-auto sm:px-2"
                     >
                       <Trash2 aria-hidden="true" className="size-4" />
                     </Button>

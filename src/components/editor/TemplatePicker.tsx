@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Code2, Plus } from "lucide-react";
 import { listTemplates } from "@/lib/templates";
 import { Button, Surface } from "@/components/ui/Primitives";
+import { MiniLandingPreview } from "@/components/editor/MiniLandingPreview";
 
 function slugify(value: string) {
   return value
@@ -84,7 +85,7 @@ export default function TemplatePicker() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <Surface className="p-5 sm:p-6">
         <div className="mb-5">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Page setup</p>
@@ -127,7 +128,7 @@ export default function TemplatePicker() {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 2xl:grid-cols-3">
           {templates.map((template) => {
             const isSelected = selected === template.key;
             const hero = template.content.sections.hero;
@@ -143,47 +144,34 @@ export default function TemplatePicker() {
                   isSelected ? "border-brand ring-2 ring-brand/20" : "border-border"
                 }`}
               >
-                <div
-                  className="relative flex aspect-[1.7] flex-col items-center justify-center overflow-hidden px-7 py-5 text-center"
-                  style={{ backgroundColor: theme.backgroundColor, color: theme.textColor }}
-                >
-                  <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-6 items-center gap-1.5 border-b border-current/10 px-2.5 opacity-70">
-                    <span className="size-1.5 rounded-full bg-[#f5a4a4]" />
-                    <span className="size-1.5 rounded-full bg-[#f3c978]" />
-                    <span className="size-1.5 rounded-full bg-[#8bc7ad]" />
-                    <span className="ml-2 h-2.5 flex-1 rounded-full bg-current/5" />
-                  </div>
-                  <span className="mb-1 max-w-full truncate text-[8px] font-medium opacity-65 sm:text-[9px]">
-                    {hero.badge}
-                  </span>
-                  <span className="line-clamp-2 max-w-md text-xs font-semibold leading-tight sm:text-base">
-                    {hero.headline}
-                  </span>
-                  <span className="mt-1 line-clamp-1 max-w-md text-[8px] leading-relaxed opacity-70 sm:text-[10px]">
-                    {hero.subheadline}
-                  </span>
-                  <span
-                    className="mt-2 rounded-md px-3 py-1 text-[8px] font-semibold text-white sm:mt-3 sm:text-[9px]"
-                    style={{ backgroundColor: theme.primaryColor }}
-                  >
-                    {hero.buttonText}
-                  </span>
+                <div className="relative">
+                  <MiniLandingPreview
+                    badge={hero.badge}
+                    headline={hero.headline}
+                    subheadline={hero.subheadline}
+                    buttonText={hero.buttonText}
+                    backgroundColor={theme.backgroundColor}
+                    textColor={theme.textColor}
+                    primaryColor={theme.primaryColor}
+                    benefitTitles={template.content.sections.benefits.items.map((item) => item.title)}
+                    size="gallery"
+                  />
                   {isSelected && (
-                    <span className="absolute right-3 top-9 inline-flex size-6 items-center justify-center rounded-full bg-brand text-white shadow-sm">
-                      <Check aria-hidden="true" className="size-3.5" />
+                    <span className="absolute right-4 top-4 inline-flex size-6 items-center justify-center rounded-full bg-brand text-white shadow-sm ring-2 ring-white/90">
+                      <Check aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-start justify-between gap-3 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-2.5 p-3 sm:gap-3 sm:p-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg" aria-hidden="true">{template.emoji}</span>
-                      <h3 className="truncate text-sm font-semibold text-foreground">{template.name}</h3>
+                      <span className="text-base sm:text-lg" aria-hidden="true">{template.emoji}</span>
+                      <h3 className="truncate text-[13px] font-semibold text-foreground sm:text-sm">{template.name}</h3>
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-muted">{template.description}</p>
+                    <p className="mt-1 line-clamp-1 text-[11px] leading-4 text-muted sm:mt-1.5 sm:line-clamp-2 sm:text-xs sm:leading-5">{template.description}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${isSelected ? "bg-brand-soft text-brand" : "bg-surface-muted text-muted"}`}>
+                  <span className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold sm:px-2.5 sm:text-[10px] ${isSelected ? "bg-brand-soft text-brand" : "bg-surface-muted text-muted"}`}>
                     {template.category}
                   </span>
                 </div>

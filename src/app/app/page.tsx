@@ -14,6 +14,7 @@ import { prisma } from "@/lib/db";
 import { getTemplateByKey } from "@/lib/templates";
 import { getHtmlFromContent } from "@/types/page";
 import { MetricCard, ButtonLink } from "@/components/ui/Primitives";
+import { Surface } from "@/components/ui/Primitives";
 import { PagesListClient } from "@/components/dashboard/PagesListClient";
 
 export const dynamic = "force-dynamic";
@@ -65,12 +66,42 @@ export default async function DashboardPage() {
   const totalJoins = pages.reduce((sum, page) => sum + page.joinsCount, 0);
   const publishedCount = pages.filter((page) => page.status === "PUBLISHED").length;
   const plan = session.user.plan || "FREE";
+  const overallCtr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : "0.0";
+  const clickToJoin = totalClicks > 0 ? ((totalJoins / totalClicks) * 100).toFixed(1) : "0.0";
+
+  const funnelStages = [
+    {
+      label: "Page views",
+      value: totalViews.toLocaleString(),
+      detail: "Across your saved pages",
+      icon: Eye,
+    },
+    {
+      label: "Telegram clicks",
+      value: totalClicks.toLocaleString(),
+      detail: `${overallCtr}% of page views`,
+      icon: Send,
+    },
+    {
+      label: "Confirmed joins",
+      value: totalJoins.toLocaleString(),
+      detail: `${clickToJoin}% of clicks`,
+      icon: BarChart3,
+    },
+  ];
 
   const serializedPages = pages.map((page) => {
     const content = asRecord(page.content);
     const theme = asRecord(content?.theme);
     const sections = asRecord(content?.sections);
     const hero = asRecord(sections?.hero);
+    const benefits = asRecord(sections?.benefits);
+    const benefitHighlights = Array.isArray(benefits?.items)
+      ? benefits.items
+          .map((item) => asText(asRecord(item)?.title))
+          .filter((title): title is string => Boolean(title))
+          .slice(0, 3)
+      : [];
     const template = page.templateKey ? getTemplateByKey(page.templateKey) : undefined;
 
     return {
@@ -93,7 +124,8 @@ export default async function DashboardPage() {
         buttonText: asText(hero?.buttonText),
         backgroundColor: safeHex(theme?.backgroundColor, "#ffffff"),
         textColor: safeHex(theme?.textColor, "#191b2b"),
-        primaryColor: safeHex(theme?.primaryColor, "#514bd6"),
+        primaryColor: safeHex(theme?.primaryColor, "#16a34a"),
+        benefitHighlights,
         htmlSnippet:
           page.mode === "HTML"
             ? getHtmlFromContent(page.content).replace(/\s+/g, " ").trim().slice(0, 280)
@@ -104,16 +136,16 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-8 sm:space-y-10">
-      <section className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <section className="flex flex-col gap-5 rounded-panel border border-brand/10 bg-gradient-to-br from-white via-white to-brand-soft/55 p-5 shadow-card sm:flex-row sm:items-end sm:justify-between sm:p-6">
         <div className="max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand">
             Your workspace
           </p>
-          <h1 className="text-[1.75rem] font-semibold tracking-tight text-foreground sm:text-3xl">
-            Welcome back, {session.user.name?.split(" ")[0] || "there"}
+          <h1 className="text-[1.7rem] font-semibold tracking-tight text-foreground sm:text-3xl">
+            Your page-to-join funnel
           </h1>
           <p className="mt-2 text-sm leading-6 text-muted sm:text-[15px]">
-            Manage your landing pages and see how visitors become Telegram joins.
+            Welcome back, {session.user.name?.split(" ")[0] || "there"}. Manage each page and see which clicks become confirmed Telegram joins.
           </p>
         </div>
 
@@ -134,10 +166,10 @@ export default async function DashboardPage() {
       </section>
 
       <section id="analytics" aria-label="Workspace analytics" className="scroll-mt-24">
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-foreground">At a glance</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">All-time totals across your pages</p>
+            <h2 className="text-base font-semibold text-foreground">Your conversion funnel</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">Page view to Telegram click to confirmed join</p>
           </div>
           <span className="hidden items-center gap-1.5 text-xs font-medium text-muted sm:inline-flex">
             <span className="size-1.5 rounded-full bg-success" />
@@ -145,44 +177,50 @@ export default async function DashboardPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <Surface className="overflow-hidden border-brand/10 bg-gradient-to-br from-brand-soft/40 via-white to-white p-1 shadow-card">
+          <div className="grid grid-cols-3 divide-x divide-border/80">
+            {funnelStages.map(({ label, value, detail, icon: Icon }) => (
+              <div key={label} className="min-w-0 px-2.5 py-3.5 sm:px-5 sm:py-5">
+                <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand sm:size-9 sm:rounded-xl">
+                    <Icon aria-hidden="true" className="size-3.5 sm:size-[18px]" />
+                  </span>
+                  <p className="min-w-0 text-[9px] font-semibold leading-4 text-muted sm:text-sm">
+                    {label}
+                  </p>
+                </div>
+                <p className="mt-3 truncate text-xl font-semibold tracking-tight text-foreground tabular-nums sm:mt-4 sm:text-3xl">
+                  {value}
+                </p>
+                <p className="mt-1 line-clamp-2 min-h-7 text-[9px] leading-3.5 text-muted-foreground sm:text-xs sm:leading-5">
+                  {detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Surface>
+
+        <div className="mt-3 grid grid-cols-2 gap-3">
           <MetricCard
             label="Total pages"
             value={pages.length}
             detail={`${publishedCount} published`}
             icon={<Files className="size-[18px]" />}
             tone="brand"
-          />
-          <MetricCard
-            label="Page views"
-            value={totalViews.toLocaleString()}
-            detail="Across all pages"
-            icon={<Eye className="size-[18px]" />}
-          />
-          <MetricCard
-            label="Telegram clicks"
-            value={totalClicks.toLocaleString()}
-            detail={`${totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : "0.0"}% overall CTR`}
-            icon={<Send className="size-[18px]" />}
-          />
-          <MetricCard
-            label="Confirmed joins"
-            value={totalJoins.toLocaleString()}
-            detail={`${totalClicks > 0 ? ((totalJoins / totalClicks) * 100).toFixed(1) : "0.0"}% click-to-join`}
-            icon={<BarChart3 className="size-[18px]" />}
-            tone="success"
+            className="p-3 sm:p-4"
           />
           <MetricCard
             label="Plan usage"
             value={`${pages.length} / 3`}
             detail={`${plan} plan · current MVP limit`}
             icon={<Sparkles className="size-[18px]" />}
+            className="p-3 sm:p-4"
           />
         </div>
       </section>
 
       <section id="pages" aria-labelledby="pages-heading" className="scroll-mt-24">
-        <div className="mb-4 flex items-end justify-between gap-3">
+        <div className="mb-4 flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
           <div>
             <h2 id="pages-heading" className="text-base font-semibold text-foreground">
               Your pages
@@ -193,7 +231,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/app/pages/new"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-brand transition-colors hover:bg-brand-soft"
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft sm:text-sm"
           >
             Browse templates
             <ArrowUpRight aria-hidden="true" className="size-4" />

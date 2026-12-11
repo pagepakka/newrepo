@@ -4,7 +4,7 @@ export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900 px-4 py-12">
       <div className="max-w-2xl mx-auto space-y-4">
-        <Link href="/" className="text-sm font-medium text-emerald-600 hover:underline">
+        <Link href="/" className="text-sm font-medium text-brand hover:underline">
           &larr; Back to PagePakka
         </Link>
         <h1 className="text-2xl font-bold">Privacy Policy</h1>

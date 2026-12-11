@@ -523,7 +523,7 @@ export function TrackingSettingsClient({
                   href={page.externalUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex max-w-full items-center gap-1 truncate text-xs text-emerald-700 hover:underline"
+                  className="inline-flex max-w-full items-center gap-1 truncate text-xs text-brand hover:underline"
                 >
                   {page.externalUrl}
                   <ExternalLink className="h-3 w-3 shrink-0" />
@@ -538,7 +538,7 @@ export function TrackingSettingsClient({
                   href={`/p/${page.slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                 >
                   Open public page
                   <ExternalLink className="w-3 h-3" />
@@ -583,7 +583,7 @@ export function TrackingSettingsClient({
               type="checkbox"
               checked={isTrackingEnabled}
               onChange={(e) => setIsTrackingEnabled(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+              className="h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
             />
             <span className="text-sm font-medium text-slate-800">
               Enable smart tracking
@@ -675,7 +675,7 @@ export function TrackingSettingsClient({
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   placeholder="e.g. Main Trading Channel"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -702,7 +702,7 @@ export function TrackingSettingsClient({
                       ? "••••••••••••••••••••••••"
                       : "123456789:ABCdefGHIjklMNO..."
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -719,7 +719,7 @@ export function TrackingSettingsClient({
                   value={channelId}
                   onChange={(e) => setChannelId(e.target.value)}
                   placeholder="-1001234567890"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -736,7 +736,7 @@ export function TrackingSettingsClient({
                   value={channelUsername}
                   onChange={(e) => setChannelUsername(e.target.value)}
                   placeholder="@mychannel"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
             </div>
@@ -754,7 +754,7 @@ export function TrackingSettingsClient({
                 value={defaultInviteLink}
                 onChange={(e) => setDefaultInviteLink(e.target.value)}
                 placeholder="https://t.me/+YourInviteCode"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -763,7 +763,7 @@ export function TrackingSettingsClient({
                 type="checkbox"
                 checked={autoApproveJoin}
                 onChange={(e) => setAutoApproveJoin(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
               />
               <span className="text-sm text-slate-700">
                 <span className="font-medium text-slate-900">
@@ -835,7 +835,7 @@ export function TrackingSettingsClient({
                   value={metaPixelId}
                   onChange={(e) => setMetaPixelId(e.target.value)}
                   placeholder="e.g. 123456789012345"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -862,7 +862,7 @@ export function TrackingSettingsClient({
                       ? "••••••••••••••••••••••••"
                       : "EAA..."
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -884,7 +884,7 @@ export function TrackingSettingsClient({
                         | "CompleteRegistration"
                     )
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 >
                   <option value="Subscribe">Subscribe (Recommended)</option>
                   <option value="Lead">Lead</option>
@@ -907,7 +907,7 @@ export function TrackingSettingsClient({
                   value={metaTestEventCode}
                   onChange={(e) => setMetaTestEventCode(e.target.value)}
                   placeholder="e.g. TEST12345 (remove for live)"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
             </div>
@@ -917,7 +917,7 @@ export function TrackingSettingsClient({
                 type="checkbox"
                 checked={countRepeatJoins}
                 onChange={(e) => setCountRepeatJoins(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
               />
               <span className="text-sm text-slate-700">
                 <span className="font-medium text-slate-900">
@@ -934,7 +934,7 @@ export function TrackingSettingsClient({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60 transition cursor-pointer"
               >
                 <Save className="w-4 h-4" />
                 {saving ? "Saving..." : "Save Settings"}

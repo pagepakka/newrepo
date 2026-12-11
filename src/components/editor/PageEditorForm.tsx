@@ -224,7 +224,7 @@ export function PageEditorForm({
                   href={`/p/${slug}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-emerald-600 font-medium hover:underline"
+                  className="inline-flex items-center gap-1 text-brand font-medium hover:underline"
                 >
                   Open /p/{slug}
                   <ExternalLink className="w-3 h-3" />
@@ -264,7 +264,7 @@ export function PageEditorForm({
             type="button"
             disabled={saving}
             onClick={() => submitPage("PUBLISHED")}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
           >
             {saving ? "Saving..." : status === "PUBLISHED" ? "Save Changes" : "Publish"}
           </button>
@@ -300,7 +300,7 @@ export function PageEditorForm({
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="e.g. Nifty Trading Channel LP"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -308,7 +308,7 @@ export function PageEditorForm({
             <label htmlFor="page-slug" className="block text-sm font-medium text-slate-700 mb-1">
               URL Slug
             </label>
-            <div className="flex items-center rounded-lg border border-slate-300 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 overflow-hidden">
+            <div className="flex items-center rounded-lg border border-slate-300 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 overflow-hidden">
               <span className="bg-slate-50 px-2.5 py-2 text-xs text-slate-500 border-r border-slate-300 font-mono">
                 /p/
               </span>
@@ -340,7 +340,7 @@ export function PageEditorForm({
               value={seoTitle}
               onChange={(e) => setSeoTitle(e.target.value)}
               placeholder="Optional browser tab title"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -354,7 +354,7 @@ export function PageEditorForm({
               value={seoDescription}
               onChange={(e) => setSeoDescription(e.target.value)}
               placeholder="Optional meta description"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -406,7 +406,7 @@ export function PageEditorForm({
             <button
               type="button"
               onClick={handleInsertStarter}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-brand/20 bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand/10 transition cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Insert Starter HTML
