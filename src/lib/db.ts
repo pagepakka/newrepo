@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -26,10 +27,16 @@ function getDatabaseUrl(): string | undefined {
 
 const databaseUrl = getDatabaseUrl();
 
+// Driver adapter (pg) instead of the native query engine: same SQL, but no
+// binary download at build time and pooler-friendly connections.
+const adapter = new PrismaPg(
+  databaseUrl ? { connectionString: databaseUrl } : {}
+);
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    ...(databaseUrl ? { datasourceUrl: databaseUrl } : {}),
+    adapter,
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
